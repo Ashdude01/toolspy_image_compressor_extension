@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toolspy Image Compressor</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="dark">
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="logo-container">
+            <img src="icons/icon32.png" alt="Toolspy" class="w-8 h-8">
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-foreground">Toolspy</h1>
+            <a href="https://toolspy.net/image-compressor" target="_blank" class="text-xs text-muted-foreground">Image Compressor</a>
+          </div>
+        </div>
+        <button id="themeToggle" class="btn btn-ghost btn-sm" title="Toggle theme">
+          <svg id="darkIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+          <svg id="lightIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Detection Status -->
+    <div class="card mb-4">
+      <div class="card-content p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-3">
+            <div class="status-indicator">
+              <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-semibold text-foreground">Images Detected</div>
+              <div id="imageCount" class="text-2xl font-bold text-primary">Scanning...</div>
+            </div>
+          </div>
+          <button id="refreshBtn" class="btn btn-outline btn-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            Refresh
+          </button>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-muted-foreground">
+          <div class="selection-badge">
+            <span id="selectedCount">0</span> selected
+          </div>
+          <div class="dot">•</div>
+          <div>Ready to process</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="card mb-4 hidden">
+      <div class="card-content p-6 text-center">
+        <div class="loading-spinner mx-auto mb-3"></div>
+        <div class="text-sm font-medium text-foreground mb-1">Detecting images...</div>
+        <div class="text-xs text-muted-foreground">Please wait while we scan the page</div>
+      </div>
+    </div>
+
+    <!-- Images Grid -->
+    <div id="imagesSection" class="card mb-4 hidden">
+      <div class="card-header">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-foreground flex items-center gap-2">
+            <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+            </svg>
+            Detected Images
+          </h3>
+          <div class="flex gap-2">
+            <button id="selectAllBtn" class="btn btn-outline btn-xs">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+              </svg>
+              All
+            </button>
+            <button id="clearAllBtn" class="btn btn-outline btn-xs">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="card-content p-4">
+        <div id="imagesGrid" class="images-grid">
+          <!-- Images will be dynamically added here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Compression Settings -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h3 class="text-sm font-semibold text-foreground flex items-center gap-2">
+          <svg class="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 100 4m0-4v2m0-6V4"></path>
+          </svg>
+          Compression Settings
+        </h3>
+      </div>
+      <div class="card-content p-4 space-y-6">
+        <!-- Presets -->
+        <div>
+          <label class="text-xs font-semibold text-foreground block mb-3">Compression Preset</label>
+          <div class="preset-grid">
+            <button class="preset-card" data-preset="balanced">
+              <div class="preset-icon">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                </svg>
+              </div>
+              <div class="preset-content">
+                <div class="preset-name">Balanced</div>
+                <div class="preset-desc">85% quality</div>
+              </div>
+            </button>
+            <button class="preset-card" data-preset="high-quality">
+              <div class="preset-icon">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+              </div>
+              <div class="preset-content">
+                <div class="preset-name">High Quality</div>
+                <div class="preset-desc">95% quality</div>
+              </div>
+            </button>
+            <button class="preset-card" data-preset="max-compression">
+              <div class="preset-icon">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path>
+                </svg>
+              </div>
+              <div class="preset-content">
+                <div class="preset-name">Max Compress</div>
+                <div class="preset-desc">60% quality</div>
+              </div>
+            </button>
+            <button class="preset-card" data-preset="web-optimized">
+              <div class="preset-icon">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                </svg>
+              </div>
+              <div class="preset-content">
+                <div class="preset-name">Web Optimized</div>
+                <div class="preset-desc">80% WebP</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quality Slider - More Prominent -->
+        <div class="quality-section">
+          <div class="flex justify-between items-center mb-3">
+            <label class="text-xs font-semibold text-foreground">Image Quality</label>
+            <div class="quality-display">
+              <span id="qualityValue" class="text-lg font-bold text-primary">85</span>
+              <span class="text-xs text-muted-foreground">%</span>
+            </div>
+          </div>
+          <div class="quality-slider-container">
+            <input type="range" id="qualitySlider" min="10" max="100" value="85" class="quality-slider">
+            <div class="quality-markers">
+              <span class="text-xs text-muted-foreground">10%</span>
+              <span class="text-xs text-muted-foreground">50%</span>
+              <span class="text-xs text-muted-foreground">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target Size - Moved out of advanced -->
+        <div class="setting-group">
+          <label class="text-xs font-semibold text-foreground block mb-2">Target File Size (Optional)</label>
+          <div class="flex gap-2">
+            <input type="number" id="targetFileSize" placeholder="e.g. 500" class="input flex-1 text-sm">
+            <div class="size-unit">KB</div>
+          </div>
+          <div class="text-xs text-muted-foreground mt-1">Leave empty for quality-based compression</div>
+        </div>
+
+        <!-- Format -->
+        <div class="setting-group">
+          <label class="text-xs font-semibold text-foreground block mb-2">Output Format</label>
+          <select id="formatSelect" class="select w-full">
+            <option value="original">Keep Original Format</option>
+            <option value="jpeg">JPEG (Best compatibility)</option>
+            <option value="png">PNG (Lossless)</option>
+            <option value="webp">WebP (Modern browsers)</option>
+          </select>
+        </div>
+
+        <!-- Advanced Toggle -->
+        <div class="setting-group">
+          <button id="toggleAdvanced" class="btn btn-ghost w-full justify-between advanced-toggle">
+            <span class="text-xs font-medium">Advanced Options</span>
+            <svg class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Advanced Settings -->
+        <div id="advancedSettings" class="advanced-panel hidden">
+          <!-- Resize -->
+          <div class="advanced-section">
+            <label class="flex items-center gap-3 text-xs font-semibold text-foreground mb-3">
+              <input type="checkbox" id="enableResize" class="checkbox">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+              </svg>
+              Resize Images
+            </label>
+            <div id="resizeOptions" class="resize-panel hidden">
+              <div class="grid grid-cols-2 gap-3 mb-3">
+                <div>
+                  <label class="text-xs text-muted-foreground block mb-1">Width (px)</label>
+                  <input type="number" id="resizeWidth" placeholder="Auto" class="input text-sm">
+                </div>
+                <div>
+                  <label class="text-xs text-muted-foreground block mb-1">Height (px)</label>
+                  <input type="number" id="resizeHeight" placeholder="Auto" class="input text-sm">
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-xs text-muted-foreground">
+                <input type="checkbox" id="maintainAspectRatio" class="checkbox" checked>
+                Maintain aspect ratio
+              </label>
+            </div>
+          </div>
+
+          <!-- Other Options -->
+          <div class="advanced-section">
+            <div class="space-y-3">
+              <label class="flex items-center gap-3 text-xs font-medium text-foreground">
+                <input type="checkbox" id="removeExifData" class="checkbox" checked>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                </svg>
+                Remove EXIF metadata
+              </label>
+              <label class="flex items-center gap-3 text-xs font-medium text-foreground">
+                <input type="checkbox" id="enableProgressive" class="checkbox">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                Progressive JPEG loading
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compress Button -->
+    <div class="action-section">
+      <button id="compressBtn" class="btn btn-success btn-large" disabled>
+        <span class="btn-text">Select images to compress</span>
+      </button>
+    </div>
+
+   
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <footer>
+    <p class="text-xs text-muted-foreground">Powered by <a href="https://toolspy.net?utm_source=toolspy_extension" target="_blank">Toolspy</a></p>
+  </footer>
+  <!-- Scripts -->
+  <script src="popup.js"></script>
+</body>
+</html> 

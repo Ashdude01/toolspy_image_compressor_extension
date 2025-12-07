@@ -1,0 +1,20 @@
+/* Toolspy Image Compressor - Content Script Styles */
+
+/* Minimal content script styles - no overlay needed */
+/* All UI is now handled within the extension popup */
+
+/* Ensure our extension doesn't interfere with page styles */
+*[data-toolspy-id],
+*[data-toolspy-bg-id] {
+  /* Maintain original styling */
+}
+
+/* Hide any potential conflicts */
+#toolspy-image-overlay {
+  display: none !important;
+}
+
+/* Prevent interference with page interactions */
+.toolspy-extension-active {
+  /* No special styling needed */
+} 

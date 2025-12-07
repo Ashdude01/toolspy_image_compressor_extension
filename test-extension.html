@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Page for Toolspy Extension</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .test-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .test-image {
+            text-align: center;
+        }
+        .test-image img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .instruction {
+            background: #f0f8ff;
+            padding: 15px;
+            border-left: 4px solid #007acc;
+            margin: 20px 0;
+        }
+        .bg-image-test {
+            width: 200px;
+            height: 150px;
+            background: url('https://picsum.photos/300/200') center/cover;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin: 10px auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Toolspy Extension Test Page</h1>
+    
+    <div class="instruction">
+        <h3>📋 Test Instructions:</h3>
+        <ol>
+            <li>Load this extension in Chrome (chrome://extensions/ → Developer mode → Load unpacked)</li>
+            <li>Navigate to this page</li>
+            <li>Click the Toolspy extension icon in the toolbar</li>
+            <li>The extension should detect the images below</li>
+            <li>Select some images and try compressing them</li>
+        </ol>
+    </div>
+
+    <h2>🖼️ Test Images</h2>
+    
+    <div class="test-images">
+        <div class="test-image">
+            <h4>Lorem Picsum (300x200)</h4>
+            <img src="https://picsum.photos/300/200?random=1" alt="Test image 1">
+        </div>
+        
+        <div class="test-image">
+            <h4>Lorem Picsum (400x300)</h4>
+            <img src="https://picsum.photos/400/300?random=2" alt="Test image 2">
+        </div>
+        
+        <div class="test-image">
+            <h4>Lorem Picsum (250x250)</h4>
+            <img src="https://picsum.photos/250/250?random=3" alt="Test image 3">
+        </div>
+        
+        <div class="test-image">
+            <h4>JSON Placeholder</h4>
+            <img src="https://via.placeholder.com/300x200/0066cc/ffffff?text=Test+Image" alt="Placeholder image">
+        </div>
+    </div>
+
+    <h3>Background Image Test</h3>
+    <div class="bg-image-test"></div>
+    <p><em>The box above has a background image that should also be detected.</em></p>
+
+    <div class="instruction">
+        <h3>✅ Expected Behavior:</h3>
+        <ul>
+            <li>Extension detects 5 images (4 img tags + 1 background image)</li>
+            <li>You can select/deselect images</li>
+            <li>Compression settings work</li>
+            <li>Images compress successfully</li>
+            <li>Download buttons appear after compression</li>
+        </ul>
+    </div>
+
+    <h2>🔧 Debug Information</h2>
+    <div id="debug-info">
+        <p><strong>User Agent:</strong> <span id="user-agent"></span></p>
+        <p><strong>Page URL:</strong> <span id="page-url"></span></p>
+        <p><strong>Images Found:</strong> <span id="images-count">Calculating...</span></p>
+    </div>
+
+    <script>
+        document.getElementById('user-agent').textContent = navigator.userAgent;
+        document.getElementById('page-url').textContent = window.location.href;
+        
+        // Count images after they load
+        window.addEventListener('load', () => {
+            const images = document.querySelectorAll('img');
+            const bgImages = document.querySelectorAll('.bg-image-test');
+            document.getElementById('images-count').textContent = 
+                `${images.length} img tags + ${bgImages.length} background images = ${images.length + bgImages.length} total`;
+        });
+    </script>
+</body>
+</html>

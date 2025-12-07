@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Extension Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .debug { background: #f0f0f0; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e9; color: #2e7d32; }
+        .info { background: #e3f2fd; color: #1565c0; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Debug Extension Test</h1>
+    
+    <div class="debug info">
+        <h3>Instructions:</h3>
+        <ol>
+            <li>Open Chrome DevTools (F12)</li>
+            <li>Go to Console tab</li>
+            <li>Load the Toolspy extension</li>
+            <li>Click the extension icon</li>
+            <li>Watch console for detailed debug logs</li>
+        </ol>
+    </div>
+
+    <div class="debug">
+        <h3>Test Images (Simple):</h3>
+        <img src="https://via.placeholder.com/200x150/blue/white?text=Test+1" alt="Test 1">
+        <img src="https://via.placeholder.com/250x200/green/white?text=Test+2" alt="Test 2">
+        <img src="https://via.placeholder.com/300x200/red/white?text=Test+3" alt="Test 3">
+    </div>
+
+    <script>
+        console.log('🔧 Debug test page loaded');
+        console.log('📊 Images on page:', document.querySelectorAll('img').length);
+        
+        // Log when images load
+        document.querySelectorAll('img').forEach((img, i) => {
+            img.onload = () => console.log(`✅ Image ${i+1} loaded:`, img.src);
+            img.onerror = () => console.error(`❌ Image ${i+1} failed:`, img.src);
+        });
+        
+        // Add debug info to window for extension access
+        window.debugInfo = {
+            pageLoaded: true,
+            imageCount: document.querySelectorAll('img').length,
+            timestamp: Date.now()
+        };
+    </script>
+</body>
+</html>
